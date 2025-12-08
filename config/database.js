@@ -1,19 +1,29 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-// URL de MongoDB Atlas
-const url = 'mongodb+srv://estebanosorno:Dracomas12@cluster0.ridyvfo.mongodb.net/movies?retryWrites=true&w=majority&appName=Cluster0';
+
+const url =
+  process.env.MONGO_URI ||
+  process.env.mongo_uri ||
+  "mongodb://localhost:27017/movies";
 
 const getConnection = async () => {
-    try {
-        // Usar MongoDB Atlas en lugar de localhost
-        await mongoose.connect(url);
-        console.log('✅ Conexión a MongoDB Atlas establecida correctamente');
-    } catch (error) {
-        console.error('❌ Error conectando a MongoDB:', error);
-        process.exit(1);
+  try {
+    if (!process.env.MONGO_URI && process.env.NODE_ENV === "production") {
+      console.warn(
+        "⚠️  No se encontró MONGO_URI en las variables de entorno. Usando fallback."
+      );
     }
+    await mongoose.connect(url, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+    console.log("✅ Conexión a MongoDB establecida correctamente");
+  } catch (error) {
+    console.error("❌ Error conectando a MongoDB:", error);
+    process.exit(1);
+  }
 };
 
 module.exports = {
-    getConnection
+  getConnection,
 };
